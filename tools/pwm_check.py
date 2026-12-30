@@ -11,8 +11,8 @@ Usage (on the Raspberry Pi, with or without Docker):
     python3 pwm_check.py GPIO [ON_TIME_US] [-f FREQUENCY_HZ] [-c CHIP]
 
 Examples:
-    python3 pwm_check.py 27             # ESC: ON time 1500 us (default, neutral), 50 Hz
-    python3 pwm_check.py 17 1450        # servo: ON time 1450 us (center), 50 Hz
+    python3 pwm_check.py 27             # ESC: initial ON time 1500 us (default, neutral), 50 Hz
+    python3 pwm_check.py 17 1450        # servo: initial ON time 1450 us (center), 50 Hz
     python3 pwm_check.py 17 1450 -f 100 # same, at 100 Hz
 
 ON_TIME_US is how long the pin stays high in each pulse (the pulse width).
