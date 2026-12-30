@@ -209,7 +209,7 @@ private:
     const int chip = static_cast<int>(param("gpiochip", 0));
     const int frequency = static_cast<int>(param("pwm_frequency_hz", 50));
     esc_out_ = std::make_unique<LgpioPwmOutput>(
-      chip, static_cast<int>(param("esc_gpio_pin", 18)), frequency);
+      chip, static_cast<int>(param("esc_gpio_pin", 27)), frequency);
     servo_out_ = std::make_unique<LgpioPwmOutput>(
       chip, static_cast<int>(param("servo_gpio_pin", 17)), frequency);
 #else
