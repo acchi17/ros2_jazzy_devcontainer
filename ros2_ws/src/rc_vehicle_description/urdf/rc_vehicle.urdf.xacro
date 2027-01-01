@@ -11,12 +11,14 @@
     front_wheel_link      virtual front wheel (fixed to the steering knuckle)
 
   Geometry values below are placeholders and must be replaced with values
-  measured on the actual vehicle. wheelbase / wheel_radius must stay
-  consistent with the bicycle_steering_controller parameters in
-  rc_vehicle_bringup/config/controllers.yaml.
+  measured on the actual vehicle.
+
+  wheelbase, wheel_radius and max_steering_angle have no default here and must
+  be passed in. rc_vehicle_bringup/launch/rc_vehicle.launch.py takes them from
+  rc_vehicle_bringup/config.
 
   Usage:
-    xacro rc_vehicle.urdf.xacro [use_mock_hardware:=true] [wheelbase:=0.26] ...
+    xacro rc_vehicle.urdf.xacro wheelbase:=0.26 wheel_radius:=0.05 max_steering_angle:=0.5 [use_mock_hardware:=true] ...
 -->
 <robot name="rc_vehicle" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
@@ -26,15 +28,12 @@
   <xacro:arg name="hardware_plugin" default="rc_vehicle_driver/RcVehicleDriverHardware"/>
 
   <!-- Vehicle geometry [m] -->
-  <xacro:arg name="wheelbase" default="0.26"/>
-  <xacro:arg name="wheel_radius" default="0.05"/>
   <xacro:arg name="wheel_width" default="0.04"/>
   <xacro:arg name="chassis_length" default="0.40"/>
   <xacro:arg name="chassis_width" default="0.18"/>
   <xacro:arg name="chassis_height" default="0.08"/>
 
   <!-- Joint limits -->
-  <xacro:arg name="max_steering_angle" default="0.5"/>      <!-- [rad] -->
   <xacro:arg name="max_traction_velocity" default="60.0"/>  <!-- [rad/s] -->
 
   <xacro:property name="wheelbase" value="$(arg wheelbase)"/>

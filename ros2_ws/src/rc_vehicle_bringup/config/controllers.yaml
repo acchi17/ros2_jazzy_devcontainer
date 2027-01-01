@@ -15,7 +15,8 @@ bicycle_steering_controller:
     traction_joints_names: [traction_joint]
     steering_joints_names: [steering_joint]
 
-    # Placeholders [m]: must match wheelbase / wheel_radius in rc_vehicle.urdf.xacro
+    # Placeholders [m]: the only definition; rc_vehicle.launch.py passes them to
+    # the URDF and (wheelbase) vehicle_command_adapter
     wheelbase: 0.26
     traction_wheel_radius: 0.05
 

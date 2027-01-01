@@ -1,5 +1,6 @@
 import rclpy
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from geometry_msgs.msg import Twist, TwistStamped
 
 from .feasibility import make_feasible
@@ -9,9 +10,10 @@ class VehicleCommandAdapter(Node):
     def __init__(self):
         super().__init__('vehicle_command_adapter')
 
-        self.declare_parameter('wheelbase', 0.2)
-        self.declare_parameter('max_steering_angle', 0.5)
-        self.declare_parameter('min_linear_speed', 0.05)
+        # No defaults: startup fails if the vehicle configuration is missing
+        self.declare_parameter('wheelbase', Parameter.Type.DOUBLE)
+        self.declare_parameter('max_steering_angle', Parameter.Type.DOUBLE)
+        self.declare_parameter('min_linear_speed', Parameter.Type.DOUBLE)
         self.declare_parameter('input_topic', '/cmd_vel')
         self.declare_parameter('output_topic', '/bicycle_steering_controller/reference')
 
