@@ -1,0 +1,31 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 50  # [Hz] matches the servo/ESC PWM frequency
+
+    bicycle_steering_controller:
+      type: bicycle_steering_controller/BicycleSteeringController
+
+    # Publishes /joint_states, which robot_state_publisher needs for TF
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+bicycle_steering_controller:
+  ros__parameters:
+    # Must match the joint names in rc_vehicle.ros2_control.xacro
+    traction_joints_names: [traction_joint]
+    steering_joints_names: [steering_joint]
+
+    # Placeholders [m]: must match wheelbase / wheel_radius in rc_vehicle.urdf.xacro
+    wheelbase: 0.26
+    traction_wheel_radius: 0.05
+
+    # Traction is set to 0 if no reference arrives within this time [s]
+    reference_timeout: 0.5
+
+    # Odometry uses the joint states. The driver has no sensors, so these are
+    # the last applied (clamped) commands, not measurements.
+    open_loop: false
+    position_feedback: false  # traction_joint provides velocity, not position
+
+    base_frame_id: base_footprint
+    odom_frame_id: odom

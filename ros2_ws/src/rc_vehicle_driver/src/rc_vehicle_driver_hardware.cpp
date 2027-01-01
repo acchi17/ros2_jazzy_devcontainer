@@ -221,17 +221,16 @@ private:
   {
     applied_steering_ = 0.0;
     applied_velocity_ = 0.0;
-    return servo_out_ && esc_out_ &&
-           servo_out_->set_pulse_width_us(servo_.center_us) &&
-           esc_out_->set_pulse_width_us(esc_.neutral_us);
+    // Command both outputs even if one fails; ESC first because it stops the car.
+    const bool esc_ok = esc_out_ && esc_out_->set_pulse_width_us(esc_.neutral_us);
+    const bool servo_ok = servo_out_ && servo_out_->set_pulse_width_us(servo_.center_us);
+    return esc_ok && servo_ok;
   }
 
   // Servo to center and ESC to neutral, then release the GPIOs.
   void close_outputs()
   {
-    if (servo_out_ && esc_out_) {
-      apply_safe_output();
-    }
+    apply_safe_output();
     if (servo_out_) {servo_out_->release();}
     if (esc_out_) {esc_out_->release();}
     servo_out_.reset();

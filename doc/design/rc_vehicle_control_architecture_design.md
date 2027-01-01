@@ -70,13 +70,39 @@ Typical contents:
 
 ```text
 rc_vehicle_description/
-  urdf/
-    rc_vehicle.urdf.xacro
   ros2_control/
     rc_vehicle.ros2_control.xacro
+  urdf/
+    rc_vehicle.urdf.xacro
   package.xml
   CMakeLists.txt
 ```
+
+File roles:
+
+- `ros2_control/rc_vehicle.ros2_control.xacro`: defines the `rc_vehicle_ros2_control` macro, which generates the `<ros2_control>` block read by `controller_manager`. The block selects the hardware plugin (`rc_vehicle_driver` or mock hardware) and declares the command/state interfaces and command limits of each joint. It produces nothing on its own.
+- `urdf/rc_vehicle.urdf.xacro`: the top-level robot model, and the file to pass to `xacro` to generate `robot_description`. It defines the links, joints, geometry, and joint limits, and declares the arguments that configure the model (for example `wheelbase`, `max_steering_angle`, `use_mock_hardware`). It includes the file below and calls its macro.
+
+The joint names must be identical in both files. The limits are defined once, as arguments of `rc_vehicle.urdf.xacro`, and passed to the macro:
+
+```xml
+<xacro:include filename="$(find rc_vehicle_description)/ros2_control/rc_vehicle.ros2_control.xacro"/>
+
+<xacro:rc_vehicle_ros2_control
+  name="RcVehicleSystem"
+  max_steering_angle="${max_steering_angle}"
+  max_traction_velocity="${max_traction_velocity}"/>
+```
+
+Reason for keeping two files: the `<ros2_control>` block could be written directly in `rc_vehicle.urdf.xacro`, and the generated URDF would be equivalent. They are kept separate because:
+
+- Each file has one purpose: the robot's structure, or its hardware interface.
+- Hardware settings (plugin, GPIO pins, PWM calibration) can change without touching the robot's structure.
+- Another robot model, such as a simulation version, can reuse the macro.
+
+The cost is that the joint names must be kept in sync across the two files.
+
+Controller selection and parameters do not belong in either file; they are in `rc_vehicle_bringup/config/controllers.yaml`.
 
 Logical joints:
 
