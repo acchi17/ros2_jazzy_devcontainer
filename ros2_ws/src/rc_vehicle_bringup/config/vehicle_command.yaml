@@ -1,9 +1,0 @@
-vehicle_command_adapter:
-  ros__parameters:
-    # Placeholder [rad]: rc_vehicle.launch.py also passes this to the URDF
-    max_steering_angle: 0.5
-
-    # Below this speed [m/s] turn requests are dropped
-    min_linear_speed: 0.05
-
-    # wheelbase is set by rc_vehicle.launch.py from controllers.yaml

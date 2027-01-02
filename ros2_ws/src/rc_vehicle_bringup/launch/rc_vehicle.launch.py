@@ -17,19 +17,19 @@ def load_parameters(path, node_name):
 def generate_launch_description():
     config = Path(get_package_share_directory('rc_vehicle_bringup')) / 'config'
     controllers_yaml = str(config / 'controllers.yaml')
-    command_yaml = str(config / 'vehicle_command.yaml')
+    params_yaml = str(config / 'rc_vehicle_params.yaml')
     urdf = str(Path(get_package_share_directory('rc_vehicle_description'))
                / 'urdf' / 'rc_vehicle.urdf.xacro')
 
     controller = load_parameters(controllers_yaml, 'bicycle_steering_controller')
-    command = load_parameters(command_yaml, 'vehicle_command_adapter')
     wheelbase = controller['wheelbase']
+    description = yaml.safe_load((config / 'rc_vehicle_description.yaml').read_text())
 
     robot_description = Command([
         'xacro ', urdf,
         f' wheelbase:={wheelbase}',
         f" wheel_radius:={controller['traction_wheel_radius']}",
-        f" max_steering_angle:={command['max_steering_angle']}",
+        *[f' {name}:={value}' for name, value in description.items()],
         ' use_mock_hardware:=', LaunchConfiguration('use_mock_hardware'),
         ' use_mock_gpio:=', LaunchConfiguration('use_mock_gpio'),
     ])
@@ -60,5 +60,8 @@ def generate_launch_description():
             package='rc_vehicle_command',
             executable='vehicle_command_adapter',
             name='vehicle_command_adapter',
-            parameters=[command_yaml, {'wheelbase': wheelbase}]),
+            parameters=[params_yaml, {
+                'wheelbase': wheelbase,
+                'max_steering_angle': description['max_steering_angle'],
+            }]),
     ])

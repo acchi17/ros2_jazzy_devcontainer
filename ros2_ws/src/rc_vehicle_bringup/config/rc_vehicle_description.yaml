@@ -1,0 +1,16 @@
+# Physical properties of the vehicle (not a ROS 2 parameter file).
+# rc_vehicle.launch.py passes every entry to rc_vehicle.urdf.xacro, so each key
+# must be a xacro argument name. wheelbase and the wheel radius are in
+# controllers.yaml.
+
+# Placeholders [m]
+wheel_width: 0.04
+chassis_length: 0.40
+chassis_width: 0.18
+chassis_height: 0.08
+
+# Placeholder [rad]
+max_steering_angle: 0.5
+
+# Placeholder [rad/s]
+max_traction_velocity: 60.0

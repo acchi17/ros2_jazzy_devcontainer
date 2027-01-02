@@ -1,0 +1,9 @@
+# ROS 2 parameters of the RC vehicle nodes (controllers: see controllers.yaml)
+vehicle_command_adapter:
+  ros__parameters:
+    # Below this speed [m/s] turn requests are dropped
+    min_linear_speed: 0.05
+
+    # Set by rc_vehicle.launch.py:
+    #   wheelbase           from controllers.yaml
+    #   max_steering_angle  from rc_vehicle_description.yaml

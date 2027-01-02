@@ -275,12 +275,36 @@ rc_vehicle_bringup/
     rc_vehicle.launch.py
   config/
     controllers.yaml
-    vehicle_command.yaml
+    rc_vehicle_params.yaml
+    rc_vehicle_description.yaml
   package.xml
   CMakeLists.txt
 ```
 
 `controllers.yaml` should contain configuration for `controller_manager` and `bicycle_steering_controller`, including names of the steering/traction joints and bicycle geometry parameters.
+
+`rc_vehicle_params.yaml` is the ROS 2 parameter file for the project's own nodes, with one section per node name. It currently holds the tuning parameters of `vehicle_command_adapter`:
+
+```yaml
+vehicle_command_adapter:
+  ros__parameters:
+    min_linear_speed: 0.05
+```
+
+`rc_vehicle_description.yaml` holds the physical properties of the vehicle that the URDF needs: wheel width, chassis size, and joint limits. It is not a ROS 2 parameter file but a plain `key: value` list. The launch file passes every entry to `rc_vehicle.urdf.xacro`, so each key must be a xacro argument name:
+
+```yaml
+wheel_width: 0.04        # -> wheel_width:=0.04
+max_steering_angle: 0.5  # -> max_steering_angle:=0.5
+```
+
+Each value is defined in only one file. The launch file passes the shared values to their other users:
+
+| Value | Defined in | Also passed to |
+|---|---|---|
+| `wheelbase` | `controllers.yaml` | URDF, `vehicle_command_adapter` |
+| `traction_wheel_radius` | `controllers.yaml` | URDF (as `wheel_radius`) |
+| `max_steering_angle` | `rc_vehicle_description.yaml` | `vehicle_command_adapter` |
 
 The launch process should normally:
 
@@ -354,15 +378,19 @@ Recommended ownership is:
 
 ```text
 rc_vehicle_description
-  - URDF geometry needed to describe the robot
+  - URDF structure (geometry values are passed in)
   - joint definitions
   - ros2_control hardware/plugin declaration
 
 rc_vehicle_command
   - feasibility-policy implementation
 
-rc_vehicle_bringup/config/vehicle_command.yaml
-  - command-adapter thresholds and runtime limits
+rc_vehicle_bringup/config/rc_vehicle_params.yaml
+  - ROS 2 parameters of the RC vehicle nodes (e.g. command-adapter thresholds)
+
+rc_vehicle_bringup/config/rc_vehicle_description.yaml
+  - physical properties passed to the URDF (body/wheel size, joint limits)
+  - maximum steering angle (also passed to the command adapter)
 
 rc_vehicle_bringup/config/controllers.yaml
   - bicycle_steering_controller parameters

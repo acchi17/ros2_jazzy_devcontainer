@@ -10,40 +10,34 @@
     front_steering_link   virtual front steering knuckle <- steering_joint (revolute)
     front_wheel_link      virtual front wheel (fixed to the steering knuckle)
 
-  Geometry values below are placeholders and must be replaced with values
-  measured on the actual vehicle.
-
-  wheelbase, wheel_radius and max_steering_angle have no default here and must
-  be passed in. rc_vehicle_bringup/launch/rc_vehicle.launch.py takes them from
+  The geometry and joint limits have no default here and must be passed in.
+  rc_vehicle_bringup/launch/rc_vehicle.launch.py takes them from
   rc_vehicle_bringup/config.
 
   Usage:
-    xacro rc_vehicle.urdf.xacro wheelbase:=0.26 wheel_radius:=0.05 max_steering_angle:=0.5 [use_mock_hardware:=true] ...
+    xacro rc_vehicle.urdf.xacro wheelbase:=0.26 wheel_radius:=0.05 wheel_width:=0.04 \
+      chassis_length:=0.40 chassis_width:=0.18 chassis_height:=0.08 \
+      max_steering_angle:=0.5 max_traction_velocity:=60.0 [use_mock_hardware:=true] ...
 -->
 <robot name="rc_vehicle" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <!-- ===== Arguments ===== -->
+  <!-- ===== Default values of optional arguments ===== -->
+  <xacro:arg name="hardware_plugin" default="rc_vehicle_driver/RcVehicleDriverHardware"/>
   <xacro:arg name="use_mock_hardware" default="false"/>
   <xacro:arg name="use_mock_gpio" default="false"/>
-  <xacro:arg name="hardware_plugin" default="rc_vehicle_driver/RcVehicleDriverHardware"/>
 
+  <!-- ===== Properties from required arguments ===== -->
   <!-- Vehicle geometry [m] -->
-  <xacro:arg name="wheel_width" default="0.04"/>
-  <xacro:arg name="chassis_length" default="0.40"/>
-  <xacro:arg name="chassis_width" default="0.18"/>
-  <xacro:arg name="chassis_height" default="0.08"/>
-
-  <!-- Joint limits -->
-  <xacro:arg name="max_traction_velocity" default="60.0"/>  <!-- [rad/s] -->
-
   <xacro:property name="wheelbase" value="$(arg wheelbase)"/>
   <xacro:property name="wheel_radius" value="$(arg wheel_radius)"/>
   <xacro:property name="wheel_width" value="$(arg wheel_width)"/>
   <xacro:property name="chassis_length" value="$(arg chassis_length)"/>
   <xacro:property name="chassis_width" value="$(arg chassis_width)"/>
   <xacro:property name="chassis_height" value="$(arg chassis_height)"/>
-  <xacro:property name="max_steering_angle" value="$(arg max_steering_angle)"/>
-  <xacro:property name="max_traction_velocity" value="$(arg max_traction_velocity)"/>
+
+  <!-- Joint limits -->
+  <xacro:property name="max_steering_angle" value="$(arg max_steering_angle)"/>        <!-- [rad] -->
+  <xacro:property name="max_traction_velocity" value="$(arg max_traction_velocity)"/>  <!-- [rad/s] -->
 
   <!-- Masses [kg] (placeholders) -->
   <xacro:property name="chassis_mass" value="1.2"/>
